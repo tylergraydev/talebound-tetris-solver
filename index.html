@@ -107,6 +107,17 @@ button:disabled { opacity: 0.5; cursor: default; }
 .mini i.on { background: var(--cell-on); }
 .seen-meta { font: 500 11px/1.5 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .seen-meta b { color: var(--fg); font-weight: 500; }
+/* Friend's shop (kept off "ad"/"banner" class names so blockers don't eat the toggle) */
+.friend { display: grid; gap: 8px; justify-items: center; padding-top: 8px; }
+.friend-card { display: flex; align-items: center; gap: 12px; max-width: 520px; width: 100%; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; color: var(--fg); text-decoration: none; background: var(--surface); }
+.friend-card:hover { border-color: var(--muted); }
+.friend-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.friend-card svg { flex: none; width: 40px; height: 40px; }
+.friend-card .t { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.friend-card .t b { display: block; color: var(--fg); font: 600 14px/1.3 var(--display); }
+.friend-card .go { margin-left: auto; flex: none; font: 500 12px var(--mono); color: var(--accent); }
+.friend-toggle { display: inline-flex; align-items: center; gap: 6px; font: 500 11px var(--mono); color: var(--muted); cursor: pointer; }
+.friend-toggle input { margin: 0; accent-color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { .cell { transition: background-color .12s; } }
 </style>
 </head>
@@ -154,6 +165,21 @@ button:disabled { opacity: 0.5; cursor: default; }
     <p class="hint">Every solved puzzle is saved for everyone, so the same puzzle loads instantly next time. Rotated copies of a board count as the same puzzle. Click one to load it.</p>
     <div class="seen-grid" id="seen-grid"></div>
   </section>
+
+  <footer class="friend">
+    <a class="friend-card" id="friend-card" href="https://happylittlehedgehog.com/?utm_source=talebound-tetris-solver&amp;utm_medium=footer" target="_blank" rel="noopener">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 27c0-9 7-16 16-16 6 0 11 4 12 9l3 2-3 2c-1 5-6 8-12 8H10c-2 0-4-2-4-5z" fill="var(--muted)" opacity=".35"/>
+        <path d="M9 22l-3-3 4 0-2-4 4 2 0-4 3 3 1-4 2 4 2-4 1 4 3-3v4" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M27 18c4 0 7 2 10 4-3 3-6 4-10 4z" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="30" cy="21" r="1.2" fill="var(--fg)"/><circle cx="37" cy="22" r="1.1" fill="var(--accent)"/>
+        <path d="M13 32v3M21 32v3" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="t"><b>Happy Little Hedgehog Prints</b>A friend's shop of little 3D-printed keychains, desk pieces and holiday décor. Have a look if you like.</span>
+      <span class="go">Visit ↗</span>
+    </a>
+    <label class="friend-toggle"><input type="checkbox" id="friend-show" checked> Show friend's shop</label>
+  </footer>
 </div>
 
 <script>
@@ -174,6 +200,20 @@ let solution = null, worker = null;
 
 const $ = id => document.getElementById(id);
 const boardEl = $('board');
+
+/* ---------- friend's shop ---------- */
+(() => {
+  const card = $('friend-card'), box = $('friend-show');
+  let show = true;
+  try { show = localStorage.getItem('hideFriendShop') !== '1'; } catch (e) {}
+  const apply = () => { card.hidden = !show; box.checked = show; };
+  apply();
+  box.onchange = () => {
+    show = box.checked; apply();
+    try { localStorage.setItem('hideFriendShop', show ? '0' : '1'); } catch (e) {}
+  };
+  card.onclick = () => { window.va && window.va('event', { name: 'Friend shop click' }); };
+})();
 
 function crossShape(h, w) {
   const a = new Array(h * w).fill(false);
